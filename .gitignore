@@ -1,0 +1,22 @@
+# macOS, éditeurs, logs
+.DS_Store
+*.log
+.vscode/
+.idea/
+
+# Identifiants et configuration privée
+.env
+.env.*
+!.env.example
+config.local.php
+api/config.local.php
+
+# Dépendances et fichiers temporaires
+vendor/
+node_modules/
+*.tmp
+*.swp
+
+# Artefacts d'exécution
+coverage/
+.cache/
