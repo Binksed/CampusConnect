@@ -1,126 +1,150 @@
-# CampusConnect — EPSI Lille B1
+# CampusConnect — Site premium + API PHP/MySQL
 
-Mini-CRM pédagogique pour centraliser les **entreprises partenaires** et leurs **offres de stage**.
+**Projet transversal EPSI Lille B1 :** mini-CRM de gestion des entreprises partenaires et de leurs offres de stage.
 
-> **État du projet :** cadrage et maquettes terminés ; **structure initialisée**. La base SQL, l’API et l’interface fonctionnelle restent à développer. Ce dépôt n’est pas encore une application CRUD exécutable.
+Cette version inclut une interface web responsive complète, inspirée des deux maquettes retenues, avec navigation, recherche, filtres, formulaires, validations et opérations CRUD.
 
-## Objectif du MVP
+## 1. Démarrer en 30 secondes (mode démo)
 
-- Consulter les entreprises et les offres de stage.
-- Créer et modifier les entreprises ; créer des offres liées à une entreprise.
-- Fournir un parcours CRUD fonctionnel (lecture, création, modification, suppression) ; gérer les données invalides.
-- Recherche par mot-clé : priorité **Should**, seulement après le MVP.
-- Authentification : **Could**, reportable. Export PDF : **Won’t now**.
+**Aucun MySQL ni PHP n'est nécessaire pour essayer l'interface.**
 
-## Livrables de la séance 1
+### Option A — VS Code
+1. Ouvrir ce dossier dans VS Code.
+2. Ouvrir `index.html` avec l'extension **Live Server** (si elle est installée).
+3. Ajouter une entreprise, puis une offre via l'interface.
 
-- [x] [Cahier des charges](docs/Cahier_des_charges_CampusConnect.docx)
-- [x] [Wireframe — liste des offres](docs/wireframes/01-liste-offres.svg)
-- [x] [Wireframe — formulaire de création](docs/wireframes/02-formulaire-offre.svg)
-- [x] Structure de projet, `.gitignore` et README
-- [x] Dépôt Git local initialisé avec premier commit
-- [ ] Dépôt **GitHub** en ligne et `git push` (à effectuer depuis le compte de l’étudiant)
+### Option B — Terminal sur Mac
 
-Les deux maquettes sont également modifiables avec [Draw.io](https://app.diagrams.net/) (`.drawio`). Elles sont volontairement schématiques, pas des designs finaux. La liste et l’état vide sont deux **états alternatifs** de la même page.
+```bash
+cd /chemin/vers/CampusConnect
+python3 -m http.server 5500
+```
 
-## Stack de travail envisagée
+Ouvrir <http://localhost:5500> dans le navigateur. Les données de démonstration sont fictives et sauvegardées dans **le stockage local du navigateur** (`localStorage`). Le bouton « Réinitialiser les données de démo » est dans « À propos ».
 
-| Couche | Technologie |
-| --- | --- |
-| Frontend | HTML, CSS, JavaScript |
-| Backend / API | PHP |
-| Base de données | MySQL |
-| Outils | VS Code, MAMP, Git, GitHub |
+> Le mode démo local fonctionne **sans serveur de base de données**, mais **ce n'est pas** l'API/MySQL requise dans le projet EPSI. Il est conçu pour tester visuellement et fonctionnellement le frontend.
 
-Ces technologies sont des choix de projet, pas une obligation technique du support.
+## 2. Fonctionnalités
 
-## Organisation actuelle
+- **Accueil :** chiffres clés, dernières offres et graphique de répartition.
+- **Entreprises :** cartes, recherche par nom/ville/secteur, création, détail, modification et suppression.
+- **Offres de stage :** liste, recherche, filtres par statut/type, consultation, création, modification et suppression.
+- **Formulaires :** nom d'entreprise, titre/type/statut/entreprise obligatoire ; erreurs explicites.
+- **Intégrité :** impossible de supprimer une entreprise tant que des offres y sont associées.
+- **Responsive :** navigation mobile et tableaux défilants sur petits écrans.
+- **À propos :** indications de mode et réinitialisation de la démo.
+
+Aucune authentification ni autorisation par rôles n'est implémentée dans ce prototype. **Ne pas déployer cette API sans authentification et contrôles d'accès.**
+
+## 3. Activer le backend PHP + MySQL (MAMP)
+
+Le dépôt comprend **une vraie API CRUD** pour les entreprises et les offres, ainsi que les scripts SQL.
+
+1. Lancer **MAMP** et démarrer Apache + MySQL.
+2. Ouvrir **phpMyAdmin** fourni par MAMP.
+3. Importer `database/schema.sql`, puis `database/demo.sql` (dans une base **vide** pour éviter les doublons).
+4. Placer ce dossier dans le répertoire servi par Apache (par exemple `Applications/MAMP/htdocs/CampusConnect`, selon ta configuration).
+5. Vérifier les paramètres MySQL : valeurs par défaut prévues pour un MAMP courant :
+   - Host `127.0.0.1`
+   - Port `8889`
+   - Database `campusconnect`
+   - User `root`
+   - Password `root`
+6. Si les paramètres diffèrent, configurer `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` dans l'environnement du serveur (voir `api/connexion.php`). **Ne pas mettre de mots de passe personnels dans GitHub.**
+7. Ouvrir l'URL de ton projet MAMP avec le paramètre `?backend=api`, par exemple :
+
+   `http://localhost:8888/CampusConnect/?backend=api`
+
+8. Vérifier directement les endpoints :
+
+   `http://localhost:8888/CampusConnect/api/entreprises.php`
+
+   `http://localhost:8888/CampusConnect/api/offres.php`
+
+Attention : les ports MAMP dépendent de la configuration de ta machine. Si l'API indique une erreur, vérifier Apache, MySQL, l'import SQL et les variables de connexion.
+
+## 4. Contrat API
+
+Les fichiers `.php` acceptent un identifiant par `?id=`, sans réécriture d'URL :
+
+| Action | Endpoint | Méthode |
+| --- | --- | --- |
+| Lister les entreprises | `api/entreprises.php` | GET |
+| Lire une entreprise | `api/entreprises.php?id=1` | GET |
+| Créer une entreprise | `api/entreprises.php` | POST |
+| Modifier une entreprise | `api/entreprises.php?id=1` | PUT ou PATCH |
+| Supprimer une entreprise | `api/entreprises.php?id=1` | DELETE |
+| Lister les offres | `api/offres.php` | GET |
+| Lire une offre | `api/offres.php?id=1` | GET |
+| Créer une offre | `api/offres.php` | POST |
+| Modifier une offre | `api/offres.php?id=1` | PUT ou PATCH |
+| Supprimer une offre | `api/offres.php?id=1` | DELETE |
+
+Le corps des requêtes POST/PUT/PATCH est un objet JSON. Les réponses sont en JSON. En cas d'erreur, la réponse a la forme `{"error":"..."}` avec un statut HTTP approprié (400, 404, 405, 409, 422 ou 500).
+
+Exemple de création d'une offre :
+
+```json
+{
+  "titre": "Stage QA",
+  "type": "Stage",
+  "statut": "ouverte",
+  "description": "Tester l'application",
+  "entreprise_id": 1
+}
+```
+
+## 5. Mettre ces fichiers dans TON dépôt GitHub
+
+Tu as déjà un projet local `CampusConnect` et le dépôt distant <https://github.com/Binksed/CampusConnect>.
+
+**Important :** cette archive est **sans `.git`**, pour éviter d'écraser l'historique de ton dépôt local.
+
+1. Décompresser le ZIP téléchargé.
+2. Copier son contenu dans ton dossier `CampusConnect` **déjà ouvert dans VS Code**, en remplaçant les fichiers `index.html`, `style.css`, `script.js`, `README.md` et `api/...` et en ajoutant `database/...`, `assets/...`.
+3. Garder absolument le dossier caché **`.git`** de ton projet existant (ne pas le supprimer).
+4. Dans le terminal VS Code :
+
+```bash
+git status
+git add .
+git commit -m "feat: interface CampusConnect premium et API CRUD"
+git push origin main
+```
+
+Si GitHub n'est pas encore authentifié, terminer la connexion avec `gh auth login` avant le `git push`. **L'archive elle-même n'effectue aucune publication GitHub.**
+
+## 6. Arborescence
 
 ```text
 CampusConnect/
-├── index.html             # futur point d’entrée
-├── style.css              # à écrire lors de la séance frontend
-├── script.js              # à écrire lors de la connexion à l’API
+├── index.html
+├── style.css
+├── script.js
+├── assets/
+│   └── favicon.svg
 ├── api/
-│   ├── connexion.php      # configuration connexion MySQL à implémenter
-│   ├── entreprises.php    # future API des entreprises
-│   └── offres.php         # future API des offres
-├── database/              # futurs scripts SQL et jeu de données
+│   ├── connexion.php
+│   ├── entreprises.php
+│   └── offres.php
+├── database/
+│   ├── schema.sql
+│   └── demo.sql
 ├── docs/
 │   ├── Cahier_des_charges_CampusConnect.docx
-│   ├── wireframes/        # SVG + PNG + Draw.io
-│   ├── tableau-des-taches.md
+│   ├── wireframes/
 │   ├── journal-de-bord.md
-│   └── scenarios-de-tests.md
+│   ├── scenarios-de-tests.md
+│   └── tableau-des-taches.md
 ├── .gitignore
 └── README.md
 ```
 
-## Lancer le projet (à compléter après développement)
+## 7. Tests effectués / limites
 
-**Le projet n’a pas encore de backend ni de base de données.** Avant de le lancer réellement, il faudra :
+- Vérification syntaxique JS avec `node --check`.
+- Vérification syntaxique PHP avec `php -l`.
+- Tests automatisés dans Chromium (frontend avec stockage local simulé) : affichage, recherche, validation, création/modification/suppression d'offres, création/suppression d'entreprises, navigation mobile.
+- **Non vérifié ici :** connexions réelles à un serveur MySQL/MAMP, API en exécution PHP et intégration de bout en bout avec ta configuration Mac. Ces points devront être validés localement.
 
-1. Démarrer Apache et MySQL sous MAMP.
-2. Créer la base `campusconnect` et importer le futur script SQL.
-3. Configurer localement les paramètres de connexion, sans les committer.
-4. Placer ce projet dans un répertoire servi par MAMP et ouvrir l’URL locale correcte.
-5. Tester les routes API et la communication frontend/backend.
-
-Les commandes exactes et ports utilisés seront documentés une fois l’environnement configuré.
-
-## Contrat API envisagé (non implémenté)
-
-- `GET /api/entreprises` : lister
-- `POST /api/entreprises` : créer
-- `PUT /api/entreprises/{id}` : modifier (selon routage retenu)
-- `DELETE /api/entreprises/{id}` : supprimer (selon routage retenu)
-- Routes analogues pour `/api/offres`.
-
-Le support impose au minimum **GET, POST, PUT/PATCH, DELETE sur une ressource**, mais pas ces URL exactes ni ce stack.
-
-## Tests et suivi
-
-- [Plan de tests prévisionnel](docs/scenarios-de-tests.md)
-- [Tableau des tâches](docs/tableau-des-taches.md)
-- [Journal de bord](docs/journal-de-bord.md)
-
-## Publication sur GitHub
-
-Le dépôt local est déjà initialisé. Après extraction de cette archive, ouvrir un terminal dans le dossier `CampusConnect` :
-
-```bash
-git status
-git log --oneline -1
-```
-
-### Méthode GitHub web
-
-1. Créer un dépôt vide nommé `CampusConnect` sur <https://github.com/new>.
-2. Ne pas initialiser le dépôt distant avec README ou `.gitignore` : ces fichiers existent déjà localement.
-3. Depuis le répertoire local :
-
-```bash
-git remote add origin https://github.com/TON-PSEUDO/CampusConnect.git
-git push -u origin main
-```
-
-### Variante avec GitHub CLI (si `gh` installé et authentifié)
-
-```bash
-gh auth login
-gh repo create CampusConnect --private --source=. --remote=origin --push
-```
-
-> Si un `origin` existe déjà, ne pas refaire `git remote add`. La première publication exige l’authentification GitHub et ne peut pas être effectuée à partir d’un simple fichier ZIP.
-
-**Identité Git du commit initial :** attribution provisoire locale (e-mail `local@invalid.example`) car l’e-mail GitHub de l’étudiant n’est pas connu. Avant de pousser, personnaliser si souhaité :
-
-```bash
-git config user.name "VOTRE NOM"
-git config user.email "VOTRE EMAIL GITHUB"
-git commit --amend --reset-author --no-edit
-```
-
-## Source pédagogique
-
-Support « Conception et développement d’une solution web », EPSI Lille B1, projet fil rouge CampusConnect (2026), notamment pages 11 à 30, 39, 60, 85 et 110.
+**Source pédagogique :** Support EPSI Lille B1 « Conception et développement d'une solution web » (CampusConnect), notamment les exigences du MVP, les règles métier, le CRUD et les livrables.
